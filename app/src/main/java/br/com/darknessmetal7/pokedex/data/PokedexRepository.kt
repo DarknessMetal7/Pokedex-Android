@@ -61,7 +61,7 @@ object PokedexRepository {
             )
         }
 
-        val formas = raiz["formas"].comoLista("formas").map { item ->
+        val formas = raiz["formas"].comoLista("formas").mapIndexed { indice, item ->
             val f = item.comoMapa("forma")
             val sets = f["sets"].comoMapa("sets")
             Forma(
@@ -78,7 +78,8 @@ object PokedexRepository {
                 geracao = f["geracao"].comoInt("geracao"),
                 descricao = f["descricao"].comoTexto("descricao"),
                 setSingles = interpretarSet(sets["singles"]),
-                setDuplas = interpretarSet(sets["duplas"])
+                setDuplas = interpretarSet(sets["duplas"]),
+                indice = indice
             )
         }
 
