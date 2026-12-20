@@ -52,7 +52,9 @@ data class Forma(
     val geracao: Int,
     val descricao: String,
     val setSingles: PokeSet,
-    val setDuplas: PokeSet
+    val setDuplas: PokeSet,
+    /** Índice global da forma (0–296): nome do sprite em formas/%03d.png. */
+    val indice: Int = -1
 ) {
     val ehVitrine: Boolean get() = geracao >= 8
     val totalStats: Int get() = stats.sum()
