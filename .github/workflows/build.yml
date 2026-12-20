@@ -24,6 +24,18 @@ jobs:
           gradle-version: "8.9"
 
       # Sem wrapper jar no repositório: usa o Gradle instalado acima.
+      - name: Conferir sprites embutidos (1025 + 289 formas)
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          nomes = zipfile.ZipFile("app/src/main/assets/sprites.zip").namelist()
+          base = [n for n in nomes if n.startswith("sprites/") and "/formas/" not in n and n.endswith(".png")]
+          formas = [n for n in nomes if n.startswith("sprites/formas/") and n.endswith(".png")]
+          assert len(base) == 1025, len(base)
+          assert len(formas) == 289, len(formas)
+          print("sprites.zip ok:", len(base), "+", len(formas))
+          PY
+
       - name: Testes unitários e APK debug
         run: gradle testDebugUnitTest assembleDebug --stacktrace
 
