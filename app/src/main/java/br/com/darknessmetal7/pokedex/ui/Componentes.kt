@@ -48,10 +48,16 @@ fun SpritePokemon(
     dex: Int,
     nome: String,
     tamanho: Dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    indiceForma: Int = -1
 ) {
-    val bitmap by produceState<Bitmap?>(initialValue = null, spriteStore, dex) {
-        value = withContext(Dispatchers.IO) { spriteStore.carregar(dex) }
+    val bitmap by produceState<Bitmap?>(
+        initialValue = null, spriteStore, dex, indiceForma
+    ) {
+        value = withContext(Dispatchers.IO) {
+            if (indiceForma >= 0) spriteStore.carregarForma(indiceForma, dex)
+            else spriteStore.carregar(dex)
+        }
     }
     Box(
         modifier = modifier
@@ -103,28 +109,6 @@ fun ChipsTipos(tipos: List<Int>, nomesTipos: List<String>) {
         tipos.forEach { indice ->
             ChipTipo(nomesTipos.getOrElse(indice) { "?" }, indice)
         }
-    }
-}
-
-/** Selo para Gen 8/9 e formas posteriores: não existem no 3DS. */
-@Composable
-fun SeloVitrine() {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Color(0xFFB71C1C))
-            .padding(horizontal = 8.dp, vertical = 2.dp)
-            .semantics {
-                contentDescription =
-                    "Só de vitrine: não existe nos jogos de Nintendo 3DS"
-            }
-    ) {
-        Text(
-            text = "Só de vitrine",
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = Color.White
-        )
     }
 }
 

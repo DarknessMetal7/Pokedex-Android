@@ -52,7 +52,7 @@ fun TelaSobre(aoVoltar: () -> Unit) {
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "Versão 1.0 • consulta offline da Pokédex Nacional",
+                text = "Versão 1.1 • consulta offline da Pokédex Nacional",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -68,13 +68,13 @@ fun TelaSobre(aoVoltar: () -> Unit) {
             )
             TextoSobre(
                 "É só consulta: o app não edita saves, não injeta nada " +
-                    "e não usa internet. Dados e sprites (1.025 PNGs) " +
+                    "e não usa internet. Dados e sprites (1.025 espécies + 289 formas) " +
                     "vão embutidos no APK."
             )
             TextoSobre(
                 "Espécies da Gen 8/9 e formas posteriores aparecem " +
-                    "marcadas como “Só de vitrine”, porque não existem " +
-                    "nos jogos de Nintendo 3DS."
+                    "só para consulta, porque não existem nos jogos " +
+                    "de Nintendo 3DS."
             )
         }
 

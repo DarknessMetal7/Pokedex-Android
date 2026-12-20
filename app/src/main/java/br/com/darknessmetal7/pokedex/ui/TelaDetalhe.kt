@@ -82,12 +82,11 @@ fun TelaDetalheEspecie(
                 subtitulo = "#%04d • Geração %d".format(especie.dex, especie.geracao),
                 tipos = especie.tipos,
                 nomesTipos = dados.tipos,
-                ehVitrine = especie.ehVitrine,
                 aoVoltar = aoVoltar
             )
             if (especie.ehVitrine) {
                 Spacer(Modifier.height(8.dp))
-                AvisoVitrine()
+                AvisoSemJogo3DS()
             }
         }
 
@@ -139,6 +138,11 @@ fun TelaDetalheEspecie(
                         modifier = Modifier.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        SpritePokemon(
+                            spriteStore, forma.dex, forma.nome, 56.dp,
+                            indiceForma = forma.indice
+                        )
+                        Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = forma.nome,
@@ -154,7 +158,6 @@ fun TelaDetalheEspecie(
                             Spacer(Modifier.height(6.dp))
                             ChipsTipos(forma.tipos, dados.tipos)
                         }
-                        if (forma.ehVitrine) SeloVitrine()
                     }
                 }
             }
@@ -254,20 +257,22 @@ fun TelaDetalheForma(
                     "Geração ${forma.geracao}",
                 tipos = forma.tipos,
                 nomesTipos = dados.tipos,
-                ehVitrine = forma.ehVitrine,
+                indiceForma = forma.indice,
                 aoVoltar = aoVoltar
             )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "O sprite mostrado é o da espécie base " +
-                    "(${especieBase?.nome ?: forma.dex}); sprites próprios " +
-                    "das formas ainda não foram incluídos.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (forma.indice in 284..291) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "Sem sprite próprio desta forma na fonte: " +
+                        "mostrando o da espécie base " +
+                        "(${especieBase?.nome ?: forma.dex}).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             if (forma.ehVitrine) {
                 Spacer(Modifier.height(8.dp))
-                AvisoVitrine()
+                AvisoSemJogo3DS()
             }
         }
 
@@ -322,13 +327,13 @@ private fun CabecalhoDetalhe(
     subtitulo: String,
     tipos: List<Int>,
     nomesTipos: List<String>,
-    ehVitrine: Boolean,
-    aoVoltar: () -> Unit
+    aoVoltar: () -> Unit,
+    indiceForma: Int = -1
 ) {
     Column {
         TextButton(onClick = aoVoltar) { Text("‹ Voltar") }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SpritePokemon(spriteStore, dexSprite, titulo, 128.dp)
+            SpritePokemon(spriteStore, dexSprite, titulo, 128.dp, indiceForma = indiceForma)
             Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -343,17 +348,13 @@ private fun CabecalhoDetalhe(
                 )
                 Spacer(Modifier.height(8.dp))
                 ChipsTipos(tipos, nomesTipos)
-                if (ehVitrine) {
-                    Spacer(Modifier.height(8.dp))
-                    SeloVitrine()
-                }
             }
         }
     }
 }
 
 @Composable
-private fun AvisoVitrine() {
+private fun AvisoSemJogo3DS() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -361,8 +362,8 @@ private fun AvisoVitrine() {
         )
     ) {
         Text(
-            text = "Só de vitrine: este Pokémon/forma é de geração " +
-                "posterior ao Nintendo 3DS e não existe nos jogos de 3DS. " +
+            text = "Este Pokémon/forma é de geração posterior ao " +
+                "Nintendo 3DS e não existe nos jogos de 3DS. " +
                 "Ele aparece aqui só para consulta — este app não edita " +
                 "saves nem injeta nada.",
             style = MaterialTheme.typography.bodyMedium,

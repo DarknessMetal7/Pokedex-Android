@@ -287,9 +287,6 @@ private fun ListaEspecies(
                         Spacer(Modifier.height(4.dp))
                         ChipsTipos(especie.tipos, dados.tipos)
                     }
-                    if (especie.ehVitrine) {
-                        SeloVitrine()
-                    }
                 }
             }
         }
@@ -346,10 +343,6 @@ private fun GradeEspecies(
                     )
                     Spacer(Modifier.height(4.dp))
                     ChipsTipos(especie.tipos, dados.tipos)
-                    if (especie.ehVitrine) {
-                        Spacer(Modifier.height(4.dp))
-                        SeloVitrine()
-                    }
                 }
             }
         }
