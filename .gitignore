@@ -4,8 +4,3 @@ app/build/
 local.properties
 *.iml
 .idea/
-
-# Logo Team Darkness Metal: fonte em tools/logo/*.b64;
-# os binarios sao decodificados pelo CI (e localmente, se precisar).
-app/src/main/res/drawable-nodpi/logo_team_darkness_metal.webp
-app/src/main/res/raw/logo_team_riff.wav

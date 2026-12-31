@@ -1,6 +1,9 @@
 package br.com.darknessmetal7.pokedex.ui
 
+import android.content.Context
+import android.graphics.BitmapFactory
 import android.media.MediaPlayer
+import android.util.Base64
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -15,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -23,11 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -35,10 +40,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import br.com.darknessmetal7.pokedex.R
+import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Introdução desenvolvedora Team Darkness Metal (2026-12-30),
@@ -52,6 +59,10 @@ import kotlinx.coroutines.launch
  * texto/logo apaga e acende, nunca aparece fundo branco nem o
  * app por baixo durante o fade. Depois entra o app, que já
  * carrega por baixo enquanto a intro toca.
+ *
+ * Logo e riff vão embutidos em assets/logo/*.b64 (texto) e são
+ * decodificados em tempo de execução: sem binário no repositório
+ * e sem hook de decodificação no Gradle (que quebrava o CI).
  */
 private val FundoIntro = Color(0xFF0A0516)
 
@@ -76,6 +87,11 @@ private fun IntroTeamDarknessMetal(aoTerminar: () -> Unit) {
     val alfa = remember { Animatable(0f) }
     val escala = remember { Animatable(0.97f) }
     val brilho = remember { Animatable(0.12f) }
+    // Logo decodificada dos assets fora da thread principal,
+    // enquanto a etapa "Apresenta" já está na tela.
+    val logo by produceState<ImageBitmap?>(initialValue = null, contexto) {
+        value = withContext(Dispatchers.IO) { carregarLogo(contexto) }
+    }
 
     // Voltar durante a intro não pula nem fecha o app.
     BackHandler(enabled = true) { }
@@ -84,7 +100,7 @@ private fun IntroTeamDarknessMetal(aoTerminar: () -> Unit) {
         // ---- Etapa 1: "Team Darkness Metal Apresenta" ----
         var som: MediaPlayer? = null
         try {
-            som = MediaPlayer.create(contexto, R.raw.logo_team_riff)
+            som = criarPlayerRiff(contexto)
             som?.setVolume(0.85f, 0.85f)
             som?.start()
         } catch (t: Throwable) {
@@ -114,7 +130,7 @@ private fun IntroTeamDarknessMetal(aoTerminar: () -> Unit) {
         escala.snapTo(0.958f)
         var riff: MediaPlayer? = null
         try {
-            riff = MediaPlayer.create(contexto, R.raw.logo_team_riff)
+            riff = criarPlayerRiff(contexto)
             riff?.isLooping = true
             riff?.setVolume(1f, 1f)
             riff?.start()
@@ -180,18 +196,20 @@ private fun IntroTeamDarknessMetal(aoTerminar: () -> Unit) {
                         )
                     )
             )
-            Image(
-                painter = painterResource(R.drawable.logo_team_darkness_metal),
-                contentDescription = "Team Darkness Metal",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .alpha(alfa.value)
-                    .graphicsLayer(
-                        scaleX = escala.value,
-                        scaleY = escala.value
-                    )
-            )
+            if (logo != null) {
+                Image(
+                    bitmap = logo,
+                    contentDescription = "Team Darkness Metal",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .alpha(alfa.value)
+                        .graphicsLayer(
+                            scaleX = escala.value,
+                            scaleY = escala.value
+                        )
+                )
+            }
         } else {
             Text(
                 text = "Team Darkness Metal Apresenta",
@@ -213,5 +231,46 @@ private fun IntroTeamDarknessMetal(aoTerminar: () -> Unit) {
                     }
             )
         }
+    }
+}
+
+/** Lê um asset em base64 e devolve os bytes decodificados. */
+private fun lerAssetBase64(contexto: Context, caminho: String): ByteArray? =
+    try {
+        val texto = contexto.assets.open(caminho).bufferedReader().use { it.readText() }
+        Base64.decode(texto, Base64.DEFAULT)
+    } catch (t: Throwable) {
+        null
+    }
+
+/** Logo completa (webp em assets/logo) como ImageBitmap, ou null. */
+private fun carregarLogo(contexto: Context) =
+    lerAssetBase64(contexto, "logo/logo_team_darkness_metal.webp.b64")
+        ?.let { bytes ->
+            try {
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+            } catch (t: Throwable) {
+                null
+            }
+        }
+
+/**
+ * Riff aprovado (wav em assets/logo): grava uma vez no cache e
+ * devolve um MediaPlayer pronto pra tocar, ou null sem som.
+ */
+private fun criarPlayerRiff(contexto: Context): MediaPlayer? {
+    return try {
+        val arquivo = File(contexto.cacheDir, "logo_team_riff.wav")
+        if (!arquivo.isFile || arquivo.length() == 0L) {
+            val bytes = lerAssetBase64(contexto, "logo/logo_team_riff.wav.b64")
+                ?: return null
+            arquivo.writeBytes(bytes)
+        }
+        MediaPlayer().apply {
+            setDataSource(arquivo.absolutePath)
+            prepare()
+        }
+    } catch (t: Throwable) {
+        null
     }
 }

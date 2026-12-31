@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import br.com.darknessmetal7.pokedex.data.PokedexRepository
 import br.com.darknessmetal7.pokedex.data.SpriteStore
 import br.com.darknessmetal7.pokedex.model.PokedexDados
+import br.com.darknessmetal7.pokedex.ui.ComIntroDesenvolvedora
 import br.com.darknessmetal7.pokedex.ui.TelaDetalheEspecie
 import br.com.darknessmetal7.pokedex.ui.TelaDetalheForma
 import br.com.darknessmetal7.pokedex.ui.TelaInicial
@@ -52,6 +53,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             PokedexTema {
+              // Intro desenvolvedora Team Darkness Metal (não pulável)
+              // por cima de tudo; o app carrega por baixo dela.
+              ComIntroDesenvolvedora {
                 Surface(
                     // targetSdk 35: edge-to-edge forcado no Android 15;
                     // sem insets o conteudo fica sob as barras.
@@ -61,6 +65,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     AppPokedex()
                 }
+              }
             }
         }
     }
