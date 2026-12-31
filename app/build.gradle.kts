@@ -61,3 +61,13 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
 }
+
+// Diagnostico temporario de CI: ecoa a causa da falha como
+// anotacao do GitHub Actions (remover depois de verde).
+gradle.buildFinished {
+    var causa: Throwable? = failure
+    while (causa != null) {
+        println("::error::BUILD FALHOU: " + causa.message)
+        causa = causa.cause
+    }
+}
