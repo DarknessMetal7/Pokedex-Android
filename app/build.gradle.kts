@@ -72,4 +72,27 @@ gradle.buildFinished {
         println("::error::BUILD FALHOU: " + causa.message)
         causa = causa.cause
     }
+    if (failure != null) {
+        val casa = File(System.getProperty("user.home"))
+        val candidatos = listOf(
+            File(casa, ".gradle/daemon"),
+            File(casa, ".kotlin/daemon")
+        ).flatMap { dir ->
+            dir.walkTopDown().filter { it.isFile && it.name.endsWith(".log") }.toList()
+        }.sortedByDescending { it.lastModified() }.take(3)
+        for (arquivo in candidatos) {
+            try {
+                arquivo.readLines()
+                    .filter { linha ->
+                        linha.contains("error:") || linha.trimStart().startsWith("e: ")
+                    }
+                    .take(40)
+                    .forEach { linha ->
+                        println("::error::LOG " + arquivo.name + ": " + linha.take(600))
+                    }
+            } catch (t: Throwable) {
+                println("::error::LOG ilegivel " + arquivo.name + ": " + t.message)
+            }
+        }
+    }
 }
