@@ -52,7 +52,7 @@ fun TelaSobre(aoVoltar: () -> Unit) {
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "Versão 1.1 • consulta offline da Pokédex Nacional",
+                text = "Versão 1.2 • consulta offline da Pokédex Nacional",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
