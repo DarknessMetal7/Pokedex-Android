@@ -196,9 +196,9 @@ private fun IntroTeamDarknessMetal(aoTerminar: () -> Unit) {
                         )
                     )
             )
-            if (logo != null) {
+            logo?.let { bitmapLogo ->
                 Image(
-                    bitmap = logo,
+                    bitmap = bitmapLogo,
                     contentDescription = "Team Darkness Metal",
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
