@@ -60,7 +60,7 @@ import kotlinx.coroutines.withContext
  * app por baixo durante o fade. Depois entra o app, que já
  * carrega por baixo enquanto a intro toca.
  *
- * Logo e riff vão embutidos em assets/logo/*.b64 (texto) e são
+ * Logo e riff vão embutidos em assets/logo/ (arquivos .b64) (texto) e são
  * decodificados em tempo de execução: sem binário no repositório
  * e sem hook de decodificação no Gradle (que quebrava o CI).
  */
