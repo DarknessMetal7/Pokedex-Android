@@ -217,7 +217,6 @@ private fun IntroTeamDarknessMetal(aoTerminar: () -> Unit) {
                 fontSize = 36.sp,
                 fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 2.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .padding(horizontal = 48.dp, vertical = 24.dp)
